@@ -21,7 +21,9 @@ html, body {
 
 #name-box {
   text-align: center;
+  
   background-color: white;
+  position: relative;
   
   padding: 10px;
 }
