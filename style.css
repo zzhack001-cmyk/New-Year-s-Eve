@@ -19,6 +19,10 @@ html, body {
   align-items: center;
 }
 
+#game-container {
+  display: flex !important;
+}
+
 #name-box {
   text-align: center;
   
