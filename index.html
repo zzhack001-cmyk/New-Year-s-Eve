@@ -2,51 +2,88 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-UA-Compatible" content="ie=edge">
-  
+
   <title>New Year's Eve</title>
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.json">
 </head>
-<body style="
-  margin: 0;
-  background: #101827;
-  color: white;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  font-family: sans-serif;
-">
+
+<body>
+  
+  <div id="box-container">
+    <input
+      id="room-code"
+      class="box"
+      type="text"
+      placeholder="Enter Password"
+      maxlength="6"
+      autocomplete="off">
+      
+    <button 
+      id="enter-room-btn"
+      class="box">Enter Room
+    </button>
+  </div>
+  
+  <div id="name-container">
+    <input
+        id="name-box"
+        class="box"
+        type="text"
+        placeholder="Enter Your Name"
+        maxlength="20"
+        autocomplete="off">
+      
+      <button 
+        id="confirm-name-btn"
+        class="box">Confirm Name
+      </button>
+  </div>
+  
+<div id="room-lobby">
+
+    <div id="lobby-header">
+        <h1>NEW YEAR'S EVE</h1>
+
+        <div id="room-code-display">
+            <p>ROOM CODE</p>
+            <h2 id="display-room-code">------</h2>
+        </div>
+    </div>
+
+    <div id="player-section">
+        <h2>PLAYERS</h2>
+
+        <div id="player-list">
+        </div>
+    </div>
+
+    <div id="lobby-footer">
+        <p id="waiting-message">
+            Waiting for players...
+        </p>
+
+        <button id="leave-room-btn">
+            Leave Room
+        </button>
+    </div>
+
+</div>
+  
   <div id="game-container">
-   <div id="name-box">
-      <h1>New Year's Eve</h1>
-      <p>ONE NIGHT, ONE MEMORY</p>
-      <button id="enter-room-btn">Enter Room</button>
+    <div id="game-world">
+      <div id="player"></div>
+      
+      <!-- Game Controls -->
+      <div id="game-controls"></div>
     </div>
   </div>
-  
-  <div id="shared-controls">
-    <div id="game-controls"></div>
-    <div id="interact-button"></div>
-    <div id="communication"></div>
-    <div id="emoji-button"></div>
-    
-    <div id="phone-interfaces">
-      <div id="contact-list"></div>
-      <div id="massage-interface"></div>
-      <div id="call-interface"></div>
-      <div id="phone-settings"></div>
-    </div>
-  </div>
-  
-  <div id="the-room"></div>
-  
-  <div id="game-world"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   
   <script src="game.js"></script>
-
+  
 </body>
 </html>
