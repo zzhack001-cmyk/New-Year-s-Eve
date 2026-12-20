@@ -55,14 +55,18 @@ async function createGuest() {
     };
 }
 
+
 const player = {
     id: null,
     name: null,
     status: "waiting",
-    roomID: null,
+    roomId: null,
     roomCode: null
 };
 
+const savedRoomKey = "new_years_eve_room";
+
+// สร้างห้อง
 async function createRoom() {
     const result = await createGuest();
 
@@ -72,25 +76,30 @@ async function createRoom() {
     }
 
     player.id = result.id;
-    
+
     const { data, error } = await supabaseClient
         .rpc("create_room");
-    
+
     if (error) {
         console.log("Room creation failed:", error.message);
         return;
     }
 
-    const room = data[0];
+    const room = Array.isArray(data) ? data[0] : data;
 
     player.roomId = room.room_id;
     player.roomCode = room.room_code;
-    
-    player.roomId = data.id;
-    player.roomCode = data.room_code;
-}
-createRoom();
 
+    localStorage.setItem(savedRoomKey, JSON.stringify({
+        roomId: player.roomId,
+        roomCode: player.roomCode
+    }));
+
+    boxContainer.style.display = "none";
+    nameContainer.style.display = "flex";
+}
+
+// เข้าห้อง
 async function joinRoom(roomCode) {
     const result = await createGuest();
 
@@ -111,16 +120,22 @@ async function joinRoom(roomCode) {
         return;
     }
 
-    const room = data[0];
+    const room = Array.isArray(data) ? data[0] : data;
 
     player.roomId = room.room_id;
     player.roomCode = room.room_code;
     player.status = room.player_status;
-    
+
+    localStorage.setItem(savedRoomKey, JSON.stringify({
+        roomId: player.roomId,
+        roomCode: player.roomCode
+    }));
+
     boxContainer.style.display = "none";
     nameContainer.style.display = "flex";
 }
 
+// ตั้งชื่อผู้เล่น
 async function setPlayerName() {
     const playerName = nameBox.value.trim();
 
@@ -149,24 +164,78 @@ async function setPlayerName() {
     subscribeToRoom();
 }
 
-async function leaveRoom() {
-    console.log("Player ID:", player.id);
-    console.log("Room ID:", player.roomId);
+// กลับเข้าห้องเดิมหลังรีเฟรช
+async function restoreRoom() {
+    const savedRoom = localStorage.getItem(savedRoomKey);
 
-    const { data: before, error: checkError } =
-        await supabaseClient
-            .from("room_players")
-            .select("*")
-            .eq("room_id", player.roomId)
-            .eq("player_id", player.id);
-
-    if (checkError) {
-        console.log("Check Failed:", checkError.message);
+    if (!savedRoom) {
         return;
     }
 
-    console.log("Before Leave:", before);
+    try {
+        const room = JSON.parse(savedRoom);
 
+        const result = await createGuest();
+
+        if (result.error) {
+            console.log("Session Restore Failed");
+            return;
+        }
+
+        player.id = result.id;
+        player.roomId = room.roomId;
+        player.roomCode = room.roomCode;
+
+        const { data, error } = await supabaseClient
+            .from("room_players")
+            .select("player_name, status")
+            .eq("room_id", player.roomId)
+            .eq("player_id", player.id)
+            .maybeSingle();
+
+        if (error || !data) {
+            console.log("Previous room not found");
+
+            localStorage.removeItem(savedRoomKey);
+            player.roomId = null;
+            player.roomCode = null;
+
+            return;
+        }
+
+        player.name = data.player_name;
+        player.status = data.status;
+
+        boxContainer.style.display = "none";
+
+        if (!player.name) {
+            nameContainer.style.display = "flex";
+            return;
+        }
+
+        nameContainer.style.display = "none";
+        roomLobby.style.display = "flex";
+
+        const displayRoomCode =
+            document.getElementById("display-room-code");
+
+        if (displayRoomCode) {
+            displayRoomCode.textContent = player.roomCode;
+        }
+
+        await loadPlayers();
+        subscribeToRoom();
+
+        console.log("Room Restored Successfully");
+
+    } catch (error) {
+        console.log("Restore Room Failed:", error);
+        localStorage.removeItem(savedRoomKey);
+    }
+}
+
+// ออกจากห้อง
+async function leaveRoom() {
     const { error } = await supabaseClient
         .rpc("leave_room", {
             _room_id: player.roomId
@@ -177,30 +246,24 @@ async function leaveRoom() {
         return;
     }
 
-    const { data: after, error: afterError } =
-        await supabaseClient
-            .from("room_players")
-            .select("*")
-            .eq("room_id", player.roomId)
-            .eq("player_id", player.id);
-
-    if (afterError) {
-        console.log("After Check Failed:", afterError.message);
-        return;
+    if (roomChannel) {
+        await supabaseClient.removeChannel(roomChannel);
+        roomChannel = null;
     }
 
-    console.log("After Leave:", after);
+    localStorage.removeItem(savedRoomKey);
 
+    player.id = null;
+    player.name = null;
+    player.status = "waiting";
     player.roomId = null;
     player.roomCode = null;
-    player.status = "waiting";
-    player.name = null;
 
     roomLobby.style.display = "none";
     boxContainer.style.display = "flex";
 }
 
-
+// โหลดรายชื่อผู้เล่น
 
 async function loadPlayers() {
     const { data, error } = await supabaseClient
@@ -220,15 +283,24 @@ async function loadPlayers() {
         const playerCard = document.createElement("div");
 
         playerCard.classList.add("player-card");
+        playerCard.dataset.playerId = member.player_id;
 
-        playerCard.textContent =
+        const emojiDisplay = document.createElement("div");
+        emojiDisplay.classList.add("player-emoji");
+
+        const playerName = document.createElement("div");
+        playerName.classList.add("player-name");
+        playerName.textContent =
             member.player_name || "Waiting for name...";
+
+        playerCard.appendChild(emojiDisplay);
+        playerCard.appendChild(playerName);
 
         playerList.appendChild(playerCard);
     });
 }
 
-
+// เข้าห้องผ่านช่องกรอกรหัส
 async function startGame() {
     const roomCode = roomCodeBox.value.trim().toUpperCase();
 
@@ -236,8 +308,11 @@ async function startGame() {
         console.log("Please enter Room Code");
         return;
     }
+
     await joinRoom(roomCode);
 }
+
+// Realtime
 
 function subscribeToRoom() {
     if (roomChannel) {
@@ -245,7 +320,13 @@ function subscribeToRoom() {
     }
 
     roomChannel = supabaseClient
-        .channel("room-" + player.roomId)
+        .channel("room-" + player.roomId, {
+            config: {
+                broadcast: {
+                    self: false
+                }
+            }
+        })
         .on(
             "postgres_changes",
             {
@@ -253,14 +334,20 @@ function subscribeToRoom() {
                 schema: "public",
                 table: "room_players"
             },
-            (payload) => {
-                const changedRoomId =
-                    payload.new?.room_id ||
-                    payload.old?.room_id;
-
-                if (changedRoomId === player.roomId) {
-                    loadPlayers();
-                }
+            () => {
+                loadPlayers();
+            }
+        )
+        .on(
+            "broadcast",
+            {
+                event: "player-emoji"
+            },
+            ({ payload }) => {
+                showPlayerEmoji(
+                    payload.playerId,
+                    payload.emoji
+                );
             }
         )
         .subscribe((status) => {
@@ -268,14 +355,105 @@ function subscribeToRoom() {
         });
 }
 
+
+
+const emojiButton = document.getElementById("emoji-button");
+const emojiPanel = document.getElementById("emoji-panel");
+
+const emojiTimers = new Map();
+
+// เปิดและปิดแผง Emoji
+emojiButton.addEventListener("click", () => {
+    const isHidden =
+        getComputedStyle(emojiPanel).display === "none";
+
+    emojiPanel.style.display = isHidden ? "grid" : "none";
+});
+
+// เลือก Emoji และส่งให้เพื่อน
+document.querySelectorAll(".emoji-option").forEach((button) => {
+    button.addEventListener("click", async () => {
+        const emoji = button.textContent;
+
+        if (!roomChannel) {
+            console.log("Room Channel Not Ready");
+            return;
+        }
+
+        // แสดง Emoji เหนือการ์ดของตัวเองทันที
+        showPlayerEmoji(player.id, emoji);
+
+        // ส่ง Emoji ให้ผู้เล่นคนอื่น
+        const { error } = await roomChannel.send({
+            type: "broadcast",
+            event: "player-emoji",
+            payload: {
+                playerId: player.id,
+                emoji: emoji
+            }
+        });
+
+        if (error) {
+            console.log("Emoji Send Failed:", error);
+        }
+
+        emojiPanel.style.display = "none";
+    });
+});
+
+// แสดง Emoji เหนือการ์ดผู้เล่น
+function showPlayerEmoji(playerId, emoji) {
+    const playerCard = [...playerList.children].find(
+        (card) => card.dataset.playerId === playerId
+    );
+
+    if (!playerCard) {
+        return;
+    }
+
+    const emojiDisplay =
+        playerCard.querySelector(".player-emoji");
+
+    if (!emojiDisplay) {
+        return;
+    }
+
+    clearTimeout(emojiTimers.get(playerId));
+
+    emojiDisplay.textContent = emoji;
+    emojiDisplay.classList.remove("emoji-animation");
+
+    // เริ่ม Animation ใหม่
+    void emojiDisplay.offsetWidth;
+
+    emojiDisplay.classList.add("emoji-animation");
+
+    const timer = setTimeout(() => {
+        emojiDisplay.textContent = "";
+        emojiDisplay.classList.remove("emoji-animation");
+        emojiTimers.delete(playerId);
+    }, 2000);
+
+    emojiTimers.set(playerId, timer);
+}
+
+
+// ปุ่มต่าง ๆ
 enterRoomButton.addEventListener("click", startGame);
 confirmNameButton.addEventListener("click", setPlayerName);
-leaveRoomButton.addEventListener("click", leaveRoom)
+leaveRoomButton.addEventListener("click", leaveRoom);
 
+// กด Enter เพื่อเข้าห้อง
 document.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") {
+    if (
+        event.key === "Enter" &&
+        document.activeElement === roomCodeBox
+    ) {
         startGame();
     }
 });
 
-//WU5YTT
+// ตรวจสอบห้องเดิมเมื่อเปิดเว็บ
+restoreRoom();
+
+//6L4CC9
