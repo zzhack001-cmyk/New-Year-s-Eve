@@ -1,10 +1,10 @@
+
 html,
 body {
     width: 100%;
     height: 100%;
     margin: 0;
     overflow: hidden;
-
     background-color: #101827;
     font-family: Arial, sans-serif;
 }
@@ -15,30 +15,21 @@ body {
     box-sizing: border-box;
 }
 
-
-/* =========================
-   ENTRY CONTAINER
-========================= */
+/* ENTRY CONTAINER */
 
 #box-container,
 #name-container {
     width: 85vw;
     max-width: 750px;
-
     position: absolute;
     top: 50%;
     left: 50%;
-
     transform: translate(-50%, -50%);
-
     padding: 3dvh 4vw;
     gap: 4dvh;
-
     background-color: white;
     border-radius: 8px;
-
     z-index: 10;
-
     flex-direction: column;
     justify-content: center;
     align-items: center;
@@ -53,23 +44,16 @@ body {
     display: none;
 }
 
-
-/* =========================
-   INPUT & BUTTON
-========================= */
+/* INPUT & BUTTON */
 
 .box {
     width: 100%;
     height: clamp(80px, 14dvh, 180px);
-
     font-size: clamp(36px, 8vw, 50px);
-
     background-color: #6E9BC0;
     color: white;
-
     border: none;
     border-radius: 8px;
-
     text-align: center;
 }
 
@@ -77,36 +61,27 @@ body {
     outline: 3px solid #294D70;
 }
 
-
-/* =========================
-   ROOM LOBBY
-========================= */
+/* ROOM LOBBY */
 
 #room-lobby {
     width: 100vw;
     height: 100dvh;
-
     position: relative;
-
     display: none;
     flex-direction: column;
     justify-content: space-between;
     align-items: center;
-
     padding: 3vh 4vw;
-
     background-color: #101827;
     color: white;
-
     overflow: hidden;
 }
 
-
-/* Header */
+/* HEADER */
 
 #lobby-header {
     width: 100%;
-
+    flex-shrink: 0;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -117,15 +92,12 @@ body {
     font-size: clamp(20px, 4vw, 42px);
 }
 
-
-/* Room Code */
+/* ROOM CODE */
 
 #room-code-display {
     padding: 8px 20px;
-
     background-color: #243247;
     color: white;
-
     border-radius: 8px;
     text-align: center;
 }
@@ -141,119 +113,199 @@ body {
     letter-spacing: 4px;
 }
 
-
-/* Player Section */
+/* PLAYER SECTION */
 
 #player-section {
     width: 100%;
     flex: 1;
+    min-height: 0;
 
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
 
-    gap: 15px;
+    gap: 20px;
+    padding: 50% 0 20px;
 }
 
 #player-section h2 {
     margin: 0;
+    flex-shrink: 0;
     font-size: clamp(18px, 3vw, 28px);
 }
 
-/* Player List */
+/* PLAYER LIST */
 
 #player-list {
     width: 100%;
     max-width: 900px;
-
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-
     gap: 12px;
     justify-items: stretch;
 }
 
+/* PLAYER CARD */
 
-/* Footer */
+.player-card {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    min-height: 60px;
+    padding: 12px 6px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #243247;
+    color: white;
+    border: 1px solid #526782;
+    border-radius: 8px;
+    text-align: center;
+    font-size: clamp(12px, 2vw, 20px);
+    overflow: visible;
+}
+
+.player-name {
+    width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.player-card.is-waiting {
+    opacity: 0.55;
+}
+
+/* PLAYER EMOJI */
+
+.player-emoji {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 4px);
+    transform: translateX(-50%);
+    font-size: clamp(26px, 5vw, 36px);
+    line-height: 1;
+    z-index: 30;
+    pointer-events: none;
+    opacity: 0;
+    white-space: nowrap;
+}
+
+.player-emoji.emoji-animation {
+    animation: emoji-float 2s ease-out forwards;
+}
+
+@keyframes emoji-float {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, 15px) scale(0.5);
+    }
+    20% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1.2);
+    }
+    70% {
+        opacity: 1;
+        transform: translate(-50%, -15px) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -30px) scale(0.8);
+    }
+}
+
+/* FOOTER */
 
 #lobby-footer {
     width: 100%;
-
+    flex-shrink: 0;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
 }
 
 #waiting-message {
     font-size: clamp(12px, 2vw, 18px);
 }
 
-
-/* Leave Room Button */
+/* LEAVE ROOM BUTTON */
 
 #leave-room-btn {
     width: auto;
     height: auto;
-
     padding: 10px 24px;
-
     font-size: 16px;
-
     background-color: #6E9BC0;
     color: white;
-
     border: none;
     border-radius: 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
 
+/* EMOJI CONTROLS */
+
+#emoji-container {
+    position: relative;
+    flex-shrink: 0;
+}
+
+#emoji-button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;
+    cursor: pointer;
+    background: #243247;
+    color: white;
+    border: 2px solid #526782;
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+}
+
+#emoji-panel {
+    display: none;
+    position: absolute;
+    bottom: 60px;
+    right: 0;
+    padding: 10px;
+    background: #243247;
+    border: 1px solid #526782;
+    border-radius: 12px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    z-index: 100;
+}
+
+#emoji-panel .emoji-option {
+    font-size: 24px;
+    background: transparent;
+    color: white;
+    border: none;
+    padding: 8px;
     cursor: pointer;
 }
 
-.player-card {
-    width: 100%;
-    min-width: 0;
-
-    padding: 12px 6px;
-
-    background-color: #243247;
-    color: white;
-
-    border-radius: 8px;
-
-    text-align: center;
-    font-size: clamp(12px, 2vw, 20px);
-
-    overflow-wrap: anywhere;
-}
-
-/* =========================
-   GAME AREA
-========================= */
+/* GAME AREA */
 
 #game-container {
     width: 100vw;
     height: 100dvh;
-
     display: flex;
     flex-direction: row;
     justify-content: center;
     align-items: center;
-
     text-align: center;
-
     overflow: hidden;
-
     background-color: #101827;
 }
 
-
-/* Game World */
+/* GAME WORLD */
 
 #game-world {
     position: relative;
-
     width: 100%;
     height: 100%;
-
     transform: translateY(0);
 }
