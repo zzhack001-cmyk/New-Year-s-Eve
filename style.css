@@ -1,139 +1,259 @@
-html, body {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  overflow: hidden;
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+
+    background-color: #101827;
+    font-family: Arial, sans-serif;
 }
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+
+/* =========================
+   ENTRY CONTAINER
+========================= */
+
+#box-container,
+#name-container {
+    width: 85vw;
+    max-width: 750px;
+
+    position: absolute;
+    top: 50%;
+    left: 50%;
+
+    transform: translate(-50%, -50%);
+
+    padding: 3dvh 4vw;
+    gap: 4dvh;
+
+    background-color: white;
+    border-radius: 8px;
+
+    z-index: 10;
+
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+#box-container {
+    min-height: 35dvh;
+    display: flex;
+}
+
+#name-container {
+    display: none;
+}
+
+
+/* =========================
+   INPUT & BUTTON
+========================= */
+
+.box {
+    width: 100%;
+    height: clamp(80px, 14dvh, 180px);
+
+    font-size: clamp(36px, 8vw, 50px);
+
+    background-color: #6E9BC0;
+    color: white;
+
+    border: none;
+    border-radius: 8px;
+
+    text-align: center;
+}
+
+.box:focus {
+    outline: 3px solid #294D70;
+}
+
+
+/* =========================
+   ROOM LOBBY
+========================= */
+
+#room-lobby {
+    width: 100vw;
+    height: 100dvh;
+
+    position: relative;
+
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 3vh 4vw;
+
+    background-color: #101827;
+    color: white;
+
+    overflow: hidden;
+}
+
+
+/* Header */
+
+#lobby-header {
+    width: 100%;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#lobby-header h1 {
+    margin: 0;
+    font-size: clamp(20px, 4vw, 42px);
+}
+
+
+/* Room Code */
+
+#room-code-display {
+    padding: 8px 20px;
+
+    background-color: #243247;
+    color: white;
+
+    border-radius: 8px;
+    text-align: center;
+}
+
+#room-code-display p {
+    margin: 0;
+    font-size: 12px;
+}
+
+#room-code-display h2 {
+    margin: 0;
+    font-size: clamp(24px, 5vw, 42px);
+    letter-spacing: 4px;
+}
+
+
+/* Player Section */
+
+#player-section {
+    width: 100%;
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    gap: 15px;
+}
+
+#player-section h2 {
+    margin: 0;
+    font-size: clamp(18px, 3vw, 28px);
+}
+
+/* Player List */
+
+#player-list {
+    width: 100%;
+    max-width: 900px;
+
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+
+    gap: 12px;
+    justify-items: stretch;
+}
+
+
+/* Footer */
+
+#lobby-footer {
+    width: 100%;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#waiting-message {
+    font-size: clamp(12px, 2vw, 18px);
+}
+
+
+/* Leave Room Button */
+
+#leave-room-btn {
+    width: auto;
+    height: auto;
+
+    padding: 10px 24px;
+
+    font-size: 16px;
+
+    background-color: #6E9BC0;
+    color: white;
+
+    border: none;
+    border-radius: 8px;
+
+    cursor: pointer;
+}
+
+.player-card {
+    width: 100%;
+    min-width: 0;
+
+    padding: 12px 6px;
+
+    background-color: #243247;
+    color: white;
+
+    border-radius: 8px;
+
+    text-align: center;
+    font-size: clamp(12px, 2vw, 20px);
+
+    overflow-wrap: anywhere;
+}
+
+/* =========================
+   GAME AREA
+========================= */
 
 #game-container {
-  width: 100%;
-  height: 100%;
-  
-  background-color: #101827;
-  position: relative;
-  
-  z-index: 2;
-  
-  display: flex;
-  justify-content: center;
-  align-items: center;
+    width: 100vw;
+    height: 100dvh;
+
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+
+    text-align: center;
+
+    overflow: hidden;
+
+    background-color: #101827;
 }
 
-#name-box {
-  text-align: center;
 
-  color: black;
-  background-color: white;
-  position: relative;
-  
-  padding: 10px;
-}
-
-#shared-controls {
-  position: fixed;
-  inset: 0;
-  
-  display: none;
-  pointer-events: none;
-  
-  z-index: 10;
-}
-
-#shared-controls > div {
-  pointer-events: auto;
-}
-
-#the-room {
-  width: 100%;
-  height: 100%;
-  
-  background-color: pink;
-  
-  display: none;
-  z-index: 3;
-}
+/* Game World */
 
 #game-world {
-  width: 100%;
-  height: 100%;
-  inset: 0;
-  
-  background-color: skyblue;
-  position: absolute;
-  
-  z-index: 1;
-  opacity: 0.5;
-  
-  pointer-events: auto;
-  display: none;
-}
+    position: relative;
 
-#game-controls {
-  width: 160px;
-  height: 160px;
+    width: 100%;
+    height: 100%;
 
-  top: auto;
-  bottom: 20px;
-  left: 20px;
-
-  border-radius: 100%;
-  background-color: yellow;
-  position: absolute;
-
-  opacity: 0.5;
-  z-index: 1;
-}
-
-#interact-button {
-  width: 160px;
-  height: 160px;
-  
-  top: auto;
-  bottom: 20px;
-  right: 20px;
-  
-  border-radius: 100%;
-  background-color: orange;
-  position: absolute;
-  
-  opacity: 0.5;
-}
-
-#communication {
-  width: 20px;
-  height: 160px;
-  
-  right: auto;
-  left: 20px;
-  top: 20px;
-  
-  
-  background-color: purple;
-  position: absolute;
-  
-  opacity: 0.5;
-}
-
-#emoji-button {
-  width: 50px;
-  height: 50px;
-  
-  left: auto;
-  right: 20px;
-  bottom: 180px;
-  
-  background-color: orangered;
-  position: absolute;
-}
-
-#phone-interfaces {
-  width: 50px;
-  height: 50px;
-  
-  left: auto;
-  right: 20px;
-  bottom: 230px;
-  
-  background-color: lime;
-  position: absolute;
+    transform: translateY(0);
 }
