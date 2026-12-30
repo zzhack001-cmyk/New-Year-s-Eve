@@ -954,3 +954,149 @@ async function handleJoinRoom() {
 
     await joinRoom(roomCode);
 }
+
+/* =================================
+   EMOJI SYSTEM
+================================= */
+
+const emojiTimers = new Map();
+
+emojiButton.addEventListener("click", () => {
+
+    const isHidden =
+        getComputedStyle(emojiPanel).display === "none";
+
+    emojiPanel.style.display = isHidden ? "grid" : "none";
+
+});
+
+document.querySelectorAll(".emoji-option").forEach((button) => {
+
+    button.addEventListener("click", async () => {
+
+        const emoji = button.textContent;
+
+        if (!roomChannel) {
+            return;
+        }
+
+        showPlayerEmoji(player.id, emoji);
+
+        const { error } = await roomChannel.send({
+            type: "broadcast",
+            event: "player-emoji",
+            payload: {
+                playerId: player.id,
+                emoji: emoji
+            }
+        });
+
+        if (error) {
+            console.log("Emoji Send Failed:", error);
+        }
+
+        emojiPanel.style.display = "none";
+
+    });
+
+});
+
+
+function showPlayerEmoji(playerId, emoji) {
+
+    const playerCard = [...playerList.children].find(
+        (card) => card.dataset.playerId === playerId
+    );
+
+    if (!playerCard) return;
+
+    const emojiDisplay =
+        playerCard.querySelector(".player-emoji");
+
+    if (!emojiDisplay) return;
+
+    clearTimeout(emojiTimers.get(playerId));
+
+    emojiDisplay.textContent = emoji;
+
+    emojiDisplay.classList.remove("emoji-animation");
+
+    void emojiDisplay.offsetWidth;
+
+    emojiDisplay.classList.add("emoji-animation");
+
+    const timer = setTimeout(() => {
+
+        emojiDisplay.textContent = "";
+
+        emojiDisplay.classList.remove("emoji-animation");
+
+        emojiTimers.delete(playerId);
+
+    }, 2000);
+
+    emojiTimers.set(playerId, timer);
+}
+
+
+/* =================================
+   BUTTON EVENTS
+================================= */
+
+createRoomButton.addEventListener("click", createRoom);
+
+enterRoomButton.addEventListener("click", joinRoom);
+
+leaveRoomButton.addEventListener("click", leaveRoom);
+
+startGameButton.addEventListener("click", startGame);
+
+
+/* =================================
+   ENTER KEY
+================================= */
+
+// ปุ่มต่าง ๆ
+enterRoomButton.addEventListener(
+    "click",
+    handleJoinRoom
+);
+
+confirmNameButton.addEventListener(
+    "click",
+    setPlayerName
+);
+
+leaveRoomButton.addEventListener(
+    "click",
+    leaveRoom
+);
+
+readyButton.addEventListener(
+    "click",
+    setReady
+);
+
+startGameButton.onclick = startGame;
+
+
+// กด Enter เพื่อเข้าห้อง
+document.addEventListener("keydown", (event) => {
+    if (
+        event.key === "Enter" &&
+        document.activeElement === roomCodeBox
+    ) {
+        handleJoinRoom();
+    }
+});
+
+
+// ตรวจสอบห้องเดิมเมื่อเปิดเว็บ
+restoreRoom();
+
+
+/* =================================
+   INITIALIZE
+================================= */
+
+restoreRoom();
