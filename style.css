@@ -1,12 +1,11 @@
-
 html,
 body {
     width: 100%;
-    height: 100%;
+    min-height: 100%;
     margin: 0;
-    overflow: hidden;
-    background-color: #101827;
+    background: #101827;
     font-family: Arial, sans-serif;
+    color: white;
 }
 
 *,
@@ -15,175 +14,517 @@ body {
     box-sizing: border-box;
 }
 
-/* ENTRY CONTAINER */
+/* =========================
+   HOME PAGE
+========================= */
 
-#box-container,
-#name-container {
-    width: 85vw;
-    max-width: 750px;
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    padding: 3dvh 4vw;
-    gap: 4dvh;
-    background-color: white;
-    border-radius: 8px;
-    z-index: 10;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-}
 
-#box-container {
-    min-height: 35dvh;
+
+
+#home-container {
+    position: fixed;
+    top: 7.5%;
+    bottom: 7.5%;
+    left: 7.5%;
+    right: 7.5%;
+
+    width: auto;
+    height: auto;
+    max-height: none;
+    overflow-y: auto;
+
+    transform: none;
+
+    padding: clamp(20px, 4vh, 38px)
+             clamp(18px, 4vw, 34px);
+
     display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: clamp(16px, 3vh, 26px);
+
+    background: #1d1b38;
+    border: 1px solid #343054;
+    border-radius: 22px;
 }
 
-#name-container {
-    display: none;
-}
 
-/* INPUT & BUTTON */
+/* =========================
+   HEADER
+========================= */
 
-.box {
+.home-header {
     width: 100%;
-    height: clamp(80px, 14dvh, 180px);
-    font-size: clamp(36px, 8vw, 50px);
-    background-color: #6E9BC0;
-    color: white;
-    border: none;
-    border-radius: 8px;
     text-align: center;
 }
 
-.box:focus {
-    outline: 3px solid #294D70;
+.home-header h1 {
+    margin: 0;
+    font-size: clamp(28px, 7vw, 40px);
+    letter-spacing: 1.5px;
 }
 
-/* ROOM LOBBY */
+.home-header p {
+    margin: 9px 0 0;
+    color: #aaa5c9;
+    font-size: 14px;
+    letter-spacing: 3px;
+}
+
+/* =========================
+   PROFILE
+========================= */
+
+#profile-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+#profile-section label {
+    color: #bcb8d5;
+    font-size: 18px;
+}
+
+#name-box {
+    width: 100%;
+    height: 76px;
+    padding: 0 22px;
+
+    background: #121127;
+    color: white;
+
+    border: 2px solid #39345f;
+    border-radius: 16px;
+
+    font-size: 26px;
+}
+
+#name-box:focus,
+#room-code:focus {
+    outline: 2px solid #6E9BC0;
+}
+
+#avatar-selection {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.section-label {
+    width: 100%;
+    margin: 10px 0 0;
+    color: #bcb8d5;
+    font-size: 18px;
+}
+
+#avatar-preview {
+    min-height: 125px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* CAT */
+
+.cat-avatar {
+    width: 105px;
+    height: 105px;
+    flex-shrink: 0;
+}
+
+.cat-avatar svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.cat-body {
+    fill: var(--cat-color, #4779ED);
+    stroke: #121127;
+    stroke-width: 4;
+    stroke-linejoin: round;
+}
+
+.cat-eye,
+.cat-nose {
+    fill: #121127;
+}
+
+.cat-mouth,
+.cat-whisker {
+    fill: none;
+    stroke: #121127;
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+
+/* COLORS */
+
+#color-picker {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.color-option {
+    width: 52px;
+    height: 52px;
+    padding: 0;
+
+    border-radius: 50%;
+    border: 3px solid transparent;
+    background: var(--swatch);
+
+    outline: 2px solid transparent;
+    outline-offset: 3px;
+
+    cursor: pointer;
+}
+
+.color-option.selected {
+    outline-color: #ffffff;
+}
+
+/* =========================
+   ROOM ENTRY
+========================= */
+
+#room-entry-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+#create-room-btn {
+    width: 100%;
+    min-height: 86px;
+
+    border: none;
+    border-radius: 16px;
+
+    background: #f2c943;
+    color: #211b35;
+
+    font-size: 29px;
+    font-weight: bold;
+
+    cursor: pointer;
+    box-shadow: 0 6px 0 #b68e27;
+}
+
+#create-room-btn span {
+    margin-right: 12px;
+    font-size: 36px;
+}
+
+.join-divider {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.join-divider span {
+    height: 2px;
+    flex: 1;
+    background: #39345f;
+}
+
+.join-divider p {
+    margin: 0;
+    color: #aaa5c9;
+    white-space: nowrap;
+    font-size: 16px;
+}
+
+#join-room-form {
+    width: 100%;
+    display: flex;
+    gap: 12px;
+}
+
+#room-code {
+    width: 48%;
+    min-width: 0;
+    height: 76px;
+
+    padding: 0 14px;
+
+    background: #121127;
+    color: white;
+
+    border: 2px solid #39345f;
+    border-radius: 16px;
+
+    font-size: 25px;
+    font-weight: bold;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+#enter-room-btn {
+    flex: 1;
+    min-width: 0;
+    height: 76px;
+
+    background: transparent;
+    color: white;
+
+    border: 2px solid #aaa5c9;
+    border-radius: 16px;
+
+    font-size: 22px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+#home-message {
+    width: 100%;
+    margin: 0;
+    text-align: center;
+    color: #aaa5c9;
+    font-size: 16px;
+}
+
+
+/* =========================
+   ROOM LOBBY
+========================= */
 
 #room-lobby {
-    width: 100vw;
-    height: 100dvh;
-    position: relative;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    width: min(96vw, 1100px);
+    height: 88dvh;
+
     display: none;
     flex-direction: column;
-    justify-content: space-between;
     align-items: center;
-    padding: 3vh 4vw;
-    background-color: #101827;
+
+    padding: 22px;
+    gap: 14px;
+
+    background: #101827;
     color: white;
+
+    border: 1px solid #26364B;
+    border-radius: 22px;
+
     overflow: hidden;
 }
 
-/* HEADER */
+/* =========================
+   LOBBY HEADER
+========================= */
 
 #lobby-header {
     width: 100%;
     flex-shrink: 0;
+
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
 }
 
 #lobby-header h1 {
     margin: 0;
-    font-size: clamp(20px, 4vw, 42px);
+    font-size: clamp(24px, 4vw, 36px);
+    line-height: 1.2;
 }
 
-/* ROOM CODE */
-
 #room-code-display {
-    padding: 8px 20px;
-    background-color: #243247;
-    color: white;
-    border-radius: 8px;
+    padding: 10px 16px;
+    background: #243247;
+    border-radius: 12px;
     text-align: center;
 }
 
 #room-code-display p {
     margin: 0;
-    font-size: 12px;
+    font-size: 13px;
 }
 
 #room-code-display h2 {
     margin: 0;
-    font-size: clamp(24px, 5vw, 42px);
-    letter-spacing: 4px;
+    font-size: clamp(25px, 4vw, 36px);
+    letter-spacing: 3px;
 }
+
+
+/* =========================
+   PLAYER SECTION
+========================= */
 
 /* PLAYER SECTION */
 
 #player-section {
     width: 100%;
+    max-width: 800px;
+
     flex: 1;
     min-height: 0;
 
     display: flex;
     flex-direction: column;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
 
-    gap: 20px;
-    padding: 50% 0 20px;
+    gap: 12px;
+    padding: 8px 0;
 }
 
 #player-section h2 {
     margin: 0;
+    font-size: 21px;
     flex-shrink: 0;
-    font-size: clamp(18px, 3vw, 28px);
 }
 
-/* PLAYER LIST */
+/* PLAYER GRID */
 
 #player-list {
     width: 100%;
-    max-width: 900px;
+    height: 100%;
+    max-height: 700px;
+    min-height: 0;
+
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: repeat(2, 340px);
+
     gap: 12px;
-    justify-items: stretch;
+
+    overflow-y: auto;
+    align-content: start;
 }
 
-/* PLAYER CARD */
+/* =========================
+   PLAYER CARD
+========================= */
 
 .player-card {
     position: relative;
-    width: 100%;
     min-width: 0;
-    min-height: 60px;
-    padding: 12px 6px;
+    min-height: 0;
+
+    padding: 6px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+
+    background: #17172B;
+    color: white;
+
+    border: 1px solid #292943;
+    border-radius: 14px;
+
+    text-align: center;
+}
+
+/* PLAYER AVATAR */
+
+.player-avatar {
+    position: relative;
+
+    width: 100px;
+    height: 100px;
+    flex-shrink: 0;
+
     display: flex;
     justify-content: center;
     align-items: center;
-    background-color: #243247;
+
+    border-radius: 25px;
+
     color: white;
-    border: 1px solid #526782;
-    border-radius: 8px;
-    text-align: center;
-    font-size: clamp(12px, 2vw, 20px);
-    overflow: visible;
+    font-size: 48px;
+    font-weight: bold;
 }
+
+/* ONLINE DOT */
+
+.player-online-dot {
+    position: absolute;
+
+    width: 22px;
+    height: 22px;
+
+    right: -3px;
+    bottom: 5px;
+
+    background: #20D69A;
+    border: 3px solid #17172B;
+    border-radius: 50%;
+}
+
+.player-online-dot.offline {
+    background: #777789;
+}
+
+/* PLAYER NAME */
 
 .player-name {
     width: 100%;
+    font-size: 24px;
+    font-weight: bold;
     overflow-wrap: anywhere;
 }
 
-.player-card.is-waiting {
-    opacity: 0.55;
+/* READY STATUS */
+
+.player-ready-status {
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: #A49BB9;
 }
 
-/* PLAYER EMOJI */
+.player-ready-status.ready {
+    color: #20D69A;
+}
+
+.player-card.waiting-slot {
+    background: #131124;
+    border-color: #222039;
+    color: #77718D;
+    opacity: 0.7;
+}
+
+.player-card.waiting-slot .player-name {
+    font-style: italic;
+    font-weight: normal;
+}
+
+
+/* =========================
+   PLAYER EMOJI
+========================= */
 
 .player-emoji {
     position: absolute;
     left: 50%;
     bottom: calc(100% + 4px);
+
     transform: translateX(-50%);
-    font-size: clamp(26px, 5vw, 36px);
+
+    font-size: 28px;
     line-height: 1;
+
     z-index: 30;
     pointer-events: none;
     opacity: 0;
@@ -197,115 +538,319 @@ body {
 @keyframes emoji-float {
     0% {
         opacity: 0;
-        transform: translate(-50%, 15px) scale(0.5);
+        transform: translate(-50%, 15px);
     }
-    20% {
+
+    20%, 80% {
         opacity: 1;
-        transform: translate(-50%, 0) scale(1.2);
     }
-    70% {
-        opacity: 1;
-        transform: translate(-50%, -15px) scale(1);
-    }
+
     100% {
         opacity: 0;
-        transform: translate(-50%, -30px) scale(0.8);
+        transform: translate(-50%, -45px);
     }
 }
 
-/* FOOTER */
+
+/* =========================
+   LOBBY FOOTER
+========================= */
 
 #lobby-footer {
     width: 100%;
     flex-shrink: 0;
+
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
-    gap: 12px;
+
+    gap: 10px;
+    padding-top: 8px;
 }
 
 #waiting-message {
-    font-size: clamp(12px, 2vw, 18px);
+    width: 100%;
+    margin: 0;
+    text-align: center;
+    font-size: 15px;
 }
 
-/* LEAVE ROOM BUTTON */
+
+/* =========================
+   BUTTONS
+========================= */
+
+/* START GAME */
+
+#start-game-btn {
+    width: min(100%, 800px);
+    min-height: 130px;
+    padding: 15px;
+
+    background: #6E9BC0;
+    color: white;
+
+    border: 3px solid #8AB6D8;
+    border-radius: 18px;
+
+    font-size: 45px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#start-game-btn:disabled {
+    background: #486783;
+    border-color: #647F99;
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+/* READY */
+
+#ready-btn {
+    min-width: 275px;
+    min-height: 120px;
+    padding: 15px 25px;
+
+    background: #243247;
+    color: white;
+
+    border: 3px solid #526782;
+    border-radius: 16px;
+
+    font-size: 38px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#ready-btn.is-ready {
+    background: #176C54;
+    border-color: #20D69A;
+}
+
+/* LEAVE ROOM */
 
 #leave-room-btn {
-    width: auto;
-    height: auto;
-    padding: 10px 24px;
-    font-size: 16px;
-    background-color: #6E9BC0;
+    min-width: 275px;
+    min-height: 120px;
+    padding: 15px 25px;
+
+    background: #292943;
     color: white;
-    border: none;
-    border-radius: 8px;
+
+    border: 2px solid #526782;
+    border-radius: 16px;
+
+    font-size: 38px;
     cursor: pointer;
-    flex-shrink: 0;
 }
 
-/* EMOJI CONTROLS */
+/* =========================
+   EMOJI BUTTON
+========================= */
 
 #emoji-container {
     position: relative;
-    flex-shrink: 0;
 }
 
 #emoji-button {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 24px;
-    cursor: pointer;
+    width: 120px;
+    height: 120px;
+
     background: #243247;
-    color: white;
     border: 2px solid #526782;
-    border-radius: 50%;
-    width: 48px;
-    height: 48px;
+    border-radius: 16px;
+
+    font-size: 62px;
+    cursor: pointer;
 }
 
 #emoji-panel {
     display: none;
+
     position: absolute;
-    bottom: 60px;
     right: 0;
-    padding: 10px;
-    background: #243247;
-    border: 1px solid #526782;
-    border-radius: 12px;
+    bottom: calc(100% + 12px);
+
+    width: min(90vw, 340px);
+
     grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    z-index: 100;
+    gap: 10px;
+
+    padding: 14px;
+
+    background: #243247;
+    border: 2px solid #526782;
+    border-radius: 16px;
+
+    z-index: 50;
 }
 
-#emoji-panel .emoji-option {
-    font-size: 24px;
-    background: transparent;
-    color: white;
+.emoji-option {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+
+    background: #17172B;
     border: none;
-    padding: 8px;
+    border-radius: 12px;
+
+    font-size: 38px;
     cursor: pointer;
 }
 
-/* GAME AREA */
+
+
+/* =========================
+   MOBILE / SPCK PREVIEW
+========================= */
+
+@media (max-width: 900px) {
+
+    #room-lobby {
+        width: 92vw;
+        height: 80dvh;
+        padding: 14px 12px;
+        gap: 8px;
+        border-radius: 18px;
+    }
+
+    #lobby-header h1 {
+        font-size: 23px;
+    }
+
+    #room-code-display {
+        padding: 8px 10px;
+    }
+
+    #room-code-display p {
+        font-size: 12px;
+    }
+
+    #room-code-display h2 {
+        font-size: 25px;
+        letter-spacing: 2px;
+    }
+
+    #player-section h2 {
+        font-size: 20px;
+    }
+
+    #player-list {
+        width: 100%;
+        height: 100%;
+        max-height: 100%;
+        min-height: 0;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(5, 205px);
+        gap: 10px;
+        overflow-y: auto;
+        align-content: start;
+    }
+
+    .player-card {
+        padding: 4px;
+        gap: 3px;
+    }
+
+    .player-avatar {
+        width: 75px;
+        height: 75px;
+        border-radius: 20px;
+        font-size: 36px;
+    }
+
+    .player-name {
+        font-size: 19px;
+    }
+
+    .player-ready-status {
+        font-size: 13px;
+    }
+
+    /* START GAME */
+
+    #start-game-btn {
+        width: 100%;
+        height: 56px;
+        min-height: 56px;
+        padding: 0 12px;
+        font-size: 20px;
+        border-width: 2px;
+        border-radius: 12px;
+    }
+
+    /* READY */
+
+    #ready-btn {
+        width: 100%;
+        min-width: 0;
+        height: 54px;
+        min-height: 54px;
+        padding: 0 12px;
+        font-size: 18px;
+        border-width: 2px;
+        border-radius: 12px;
+    }
+
+    /* LEAVE ROOM */
+
+    #leave-room-btn {
+        width: 100%;
+        min-width: 0;
+        height: 54px;
+        min-height: 54px;
+        padding: 0 12px;
+        font-size: 18px;
+        border-width: 2px;
+        border-radius: 12px;
+    }
+
+    /* EMOJI */
+
+    #emoji-button {
+        width: 52px;
+        height: 52px;
+        font-size: 30px;
+        border-width: 2px;
+        border-radius: 12px;
+    }
+
+    #emoji-panel {
+        width: min(90vw, 300px);
+        gap: 8px;
+        padding: 10px;
+    }
+
+    .emoji-option {
+        font-size: 28px;
+    }
+
+    #waiting-message {
+        font-size: 13px;
+    }
+}
+
+/* =========================
+   GAME AREA
+========================= */
 
 #game-container {
     width: 100vw;
     height: 100dvh;
-    display: flex;
+    display: none;
+
     flex-direction: row;
     justify-content: center;
     align-items: center;
+
     text-align: center;
     overflow: hidden;
-    background-color: #101827;
+    background: #101827;
 }
-
-/* GAME WORLD */
 
 #game-world {
     position: relative;
     width: 100%;
     height: 100%;
-    transform: translateY(0);
 }
