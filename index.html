@@ -1,101 +1,243 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="X-UA-Compatible" content="ie=edge">
-
-  <title>New Year's Eve</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="manifest" href="manifest.json">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101827">
+    <title>New Year's Eve</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
 </head>
 
 <body>
-  
-  <div id="box-container">
-    <input
-      id="room-code"
-      class="box"
-      type="text"
-      placeholder="Enter Password"
-      maxlength="6"
-      autocomplete="off">
-      
-    <button 
-      id="enter-room-btn"
-      class="box">Enter Room
-    </button>
-  </div>
-  
-  <div id="name-container">
-    <input
-        id="name-box"
-        class="box"
-        type="text"
-        placeholder="Enter Your Name"
-        maxlength="20"
-        autocomplete="off">
-      
-      <button 
-        id="confirm-name-btn"
-        class="box">Confirm Name
-      </button>
-  </div>
-  
-  <div id="room-lobby">
-  
-      <div id="lobby-header">
-          <h1>NEW YEAR'S EVE</h1>
-  
-          <div id="room-code-display">
-              <p>ROOM CODE</p>
-              <h2 id="display-room-code">------</h2>
-          </div>
-      </div>
-  
-      <div id="player-section">
-          <h2>PLAYERS</h2>
-  
-          <div id="player-list">
-          </div>
-      </div>
-  
-      <div id="lobby-footer">
-          <p id="waiting-message">
-              Waiting...
-          </p>
-  
-          <button id="leave-room-btn">
-              Leave Room
-          </button>
-          
-          <div id="emoji-container">
-      <button id="emoji-button">😊</button>
-  
-      <div id="emoji-panel">
-          <button class="emoji-option">❤️</button>
-          <button class="emoji-option">😂</button>
-          <button class="emoji-option">😭</button>
-          <button class="emoji-option">⭐</button>
-          <button class="emoji-option">🎉</button>
-          <button class="emoji-option">👋</button>
-          <button class="emoji-option">😍</button>
-          <button class="emoji-option">🔥</button>
-      </div>
-  </div>
-  
-  <div id="game-container">
-    <div id="game-world">
-      <div id="player"></div>
-      
-      <!-- Game Controls -->
-      <div id="game-controls"></div>
-    </div>
-  </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  
-  <script src="game.js"></script>
-  
+    <!-- HOME PAGE -->
+    <main id="home-container">
+
+        <header class="home-header">
+            <h1>NEW YEAR'S EVE</h1>
+            <p>ONE NIGHT, ONE MEMORY</p>
+        </header>
+
+        <section id="profile-section">
+
+            <label for="name-box">ชื่อของคุณ</label>
+
+            <input
+                id="name-box"
+                type="text"
+                maxlength="20"
+                placeholder="Enter Your Name"
+                autocomplete="off">
+
+            <div id="avatar-selection">
+
+                <p class="section-label">สีของคุณ</p>
+
+                <div id="avatar-preview"></div>
+
+                <div id="color-picker">
+
+                    <button class="color-option selected" data-color="#4779ED" style="--swatch:#4779ED" aria-label="Blue"></button>
+                    <button class="color-option" data-color="#F0524B" style="--swatch:#F0524B" aria-label="Red"></button>
+                    <button class="color-option" data-color="#39B978" style="--swatch:#39B978" aria-label="Green"></button>
+                    <button class="color-option" data-color="#F2C943" style="--swatch:#F2C943" aria-label="Yellow"></button>
+                    <button class="color-option" data-color="#9863E8" style="--swatch:#9863E8" aria-label="Purple"></button>
+                    <button class="color-option" data-color="#F28D35" style="--swatch:#F28D35" aria-label="Orange"></button>
+                    <button class="color-option" data-color="#E86FB2" style="--swatch:#E86FB2" aria-label="Pink"></button>
+                    <button class="color-option" data-color="#29B6A6" style="--swatch:#29B6A6" aria-label="Teal"></button>
+                </div>
+            </div>
+        </section>
+
+        <section id="room-entry-section">
+
+            <button id="create-room-btn">
+                <span>＋</span> สร้างห้อง
+            </button>
+
+            <div class="join-divider">
+                <span></span>
+                <p>หรือเข้าด้วยรหัส</p>
+                <span></span>
+            </div>
+
+            <div id="join-room-form">
+                <input
+                    id="room-code"
+                    type="text"
+                    placeholder="ROOM CODE"
+                    maxlength="6"
+                    autocomplete="off">
+
+                <button id="enter-room-btn">
+                    เข้าร่วม →
+                </button>
+            </div>
+
+        </section>
+
+        <p id="home-message">
+            ใส่ชื่อ เลือกสี แล้วเริ่มเล่นกับเพื่อนกันเลย
+        </p>
+    </main>
+
+
+    <!-- ROOM LOBBY -->
+    <div id="room-lobby">
+        <div id="lobby-header">
+            <h1>NEW YEAR'S EVE</h1>
+
+            <div id="room-code-display">
+                <p>ROOM CODE</p>
+                <h2 id="display-room-code">------</h2>
+            </div>
+        </div>
+
+        <div id="player-section">
+            <h2>PLAYERS</h2>
+
+            <div id="player-list"></div>
+        </div>
+
+        <div id="lobby-footer">
+    
+            <button id="start-game-btn" disabled>
+                START GAME
+            </button>
+            
+            <p id="waiting-message">
+                Waiting for players...
+            </p>
+            
+            <button id="ready-btn" type="button">
+                READY
+            </button>
+            
+            <button id="leave-room-btn">
+                Leave Room
+            </button>
+            
+            <div id="emoji-container">
+                <button id="emoji-button">😊</button>
+                
+                <div id="emoji-panel">
+                    <button class="emoji-option">❤️</button>
+                    <button class="emoji-option">😂</button>
+                    <button class="emoji-option">😭</button>
+                    <button class="emoji-option">⭐</button>
+                    <button class="emoji-option">🎉</button>
+                    <button class="emoji-option">👋</button>
+                    <button class="emoji-option">😍</button>
+                    <button class="emoji-option">🔥</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- GAME -->
+    
+    <div id="game-container">
+        <div id="game-world">
+    
+            <!-- GAME HEADER -->
+            <div id="game-header">
+                <div id="round-display">STAGE 1 / 3</div>
+                <div id="heart-display">❤️ ❤️ ❤️</div>
+            </div>
+    
+            <!-- MAIN GAME AREA -->
+            <div id="game-main">
+    
+                <!-- LEFT PLAYER LIST -->
+                <aside id="game-player-left" class="game-player-list">
+                </aside>
+    
+                <!-- CENTER AREA -->
+                <main id="game-center">
+    
+                    <!-- QUESTION AND CARD DECK -->
+                    <div id="game-top-area">
+    
+                        <div id="game-prompt">
+                            <p>TONIGHT'S QUESTION</p>
+                            <h2 id="prompt-text">
+                                Waiting for question...
+                            </h2>
+                        </div>
+    
+                        <div id="game-deck">
+                            <div class="deck-card"></div>
+                            <div class="deck-card"></div>
+                            <div class="deck-card"></div>
+                        </div>
+    
+                    </div>
+    
+                    <!-- CLUE AREA -->
+                    <div id="clue-section">
+    
+                        <p id="clue-label">YOUR CLUE</p>
+    
+                        <input
+                            id="clue-input"
+                            type="text"
+                            maxlength="100"
+                            placeholder="Enter your clue..."
+                            autocomplete="off">
+    
+                        <button id="submit-clue-btn" type="button">
+                            SUBMIT CLUE
+                        </button>
+    
+                    </div>
+    
+                    <!-- TEAM CARDS -->
+                    <div id="team-section">
+                        <h2>TEAM CARDS</h2>
+                        <div id="team-card-list"></div>
+                    </div>
+    
+                    <!-- SECRET CARD -->
+                    <div id="secret-card-section">
+                        <p>YOUR SECRET NUMBER</p>
+    
+                        <div id="secret-card">
+                            <span id="secret-number">?</span>
+                        </div>
+                    </div>
+    
+                </main>
+    
+                <!-- RIGHT PLAYER LIST -->
+                <aside id="game-player-right" class="game-player-list">
+                </aside>
+    
+            </div>
+    
+            <!-- GAME FOOTER -->
+            <div id="game-footer">
+    
+                <button id="game-mic-btn" type="button">
+                    🎙️
+                </button>
+    
+                <p id="game-status">Waiting for players...</p>
+    
+                <button id="game-emoji-btn" type="button">
+                    😊
+                </button>
+    
+            </div>
+    
+        </div>
+    </div>
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="game.js"></script>
+
 </body>
-      </html>
+</html>
