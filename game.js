@@ -856,3 +856,101 @@ function subscribeToRoom() {
             }
         });
 }
+
+/* =================================
+   LEAVE ROOM
+================================= */
+
+async function leaveRoom() {
+
+    const { error } = await supabaseClient
+        .rpc("leave_room", {
+            _room_id: player.roomId
+        });
+
+    if (error) {
+
+        console.log("Leave Room Failed:", error.message);
+
+        return;
+    }
+
+    if (roomChannel) {
+
+        await supabaseClient.removeChannel(roomChannel);
+
+        roomChannel = null;
+    }
+
+    localStorage.removeItem(savedRoomKey);
+
+    player.id = null;
+    player.name = null;
+    player.status = "waiting";
+    player.roomId = null;
+    player.roomCode = null;
+    player.avatarType = "cat";
+    player.color = "#4779ED";
+
+    playerList.innerHTML = "";
+
+    roomLobby.style.display = "none";
+    homeContainer.style.display = "flex";
+
+    nameBox.value = "";
+    roomCodeBox.value = "";
+
+    selectColor("#4779ED");
+
+    homeMessage.textContent =
+        "ใส่ชื่อ เลือกสี แล้วเริ่มเล่นกับเพื่อนกันเลย";
+}
+
+
+async function setReady() {
+    if (!player.roomId || !player.id) {
+        return;
+    }
+
+    readyButton.disabled = true;
+
+    const newStatus = !player.isReady;
+
+    const { error } = await supabaseClient
+        .rpc("set_player_ready", {
+            _room_id: player.roomId,
+            _is_ready: newStatus
+        });
+
+    if (error) {
+        console.log("Set Ready Failed:", error.message);
+        readyButton.disabled = false;
+        return;
+    }
+
+    player.isReady = newStatus;
+
+    readyButton.textContent =
+        newStatus ? "NOT READY" : "READY";
+
+    readyButton.classList.toggle(
+        "is-ready",
+        newStatus
+    );
+
+    readyButton.disabled = false;
+
+    await loadPlayers();
+}
+
+async function handleJoinRoom() {
+    const roomCode =
+        roomCodeBox.value.trim().toUpperCase();
+
+    if (roomCode === "") {
+        console.log("Please enter Room Code");
+        return;
+    }
+
+    await joinRoom(roomCode);
+}
