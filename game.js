@@ -477,3 +477,87 @@ async function joinRoom() {
 
     }
 }
+
+/* =================================
+   RESTORE ROOM
+================================= */
+
+async function restoreRoom() {
+
+    const savedRoom = localStorage.getItem(savedRoomKey);
+
+    if (!savedRoom) {
+        return;
+    }
+
+    try {
+
+        const room = JSON.parse(savedRoom);
+
+        const result = await createGuest();
+
+        if (result.error) {
+            throw new Error(result.error);
+        }
+
+        player.id = result.id;
+        player.roomId = room.roomId;
+        player.roomCode = room.roomCode;
+
+        const { data, error } = await supabaseClient
+            .from("room_players")
+            .select("player_name, status, player_color, is_ready")
+            .eq("room_id", player.roomId)
+            .eq("player_id", player.id)
+            .maybeSingle();
+
+        if (error || !data) {
+
+            localStorage.removeItem(savedRoomKey);
+
+            player.roomId = null;
+            player.roomCode = null;
+
+            return;
+        }
+
+        player.name = data.player_name;
+        player.status = data.status;
+        player.isReady = data.is_ready;
+
+        player.avatarType = "cat";
+
+        player.color = allowedColors.includes(data.player_color)
+            ? data.player_color
+            : "#4779ED";
+
+        nameBox.value = player.name || "";
+
+        selectColor(player.color);
+
+        // ยืนยันว่า Avatar เป็นแมว
+        const { error: avatarError } = await supabaseClient
+            .rpc("set_player_avatar", {
+                _room_id: player.roomId,
+                _avatar_type: "cat",
+                _player_color: player.color
+            });
+
+        if (avatarError) {
+            console.log("Restore Avatar Failed:", avatarError.message);
+        }
+
+        await enterLobby();
+
+        console.log("Room Restored Successfully");
+
+    } catch (error) {
+
+        console.log("Restore Room Failed:", error.message);
+
+        localStorage.removeItem(savedRoomKey);
+
+        player.roomId = null;
+        player.roomCode = null;
+    }
+}
