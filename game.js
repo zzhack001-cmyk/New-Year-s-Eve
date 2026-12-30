@@ -740,3 +740,119 @@ async function updateStartGameButton() {
             "Everyone is ready!";
     }
 }
+
+/* =================================
+   START GAME
+================================= */
+
+async function startGame() {
+
+    if (!player.roomId || !player.id) {
+        return;
+    }
+
+    startGameButton.disabled = true;
+    startGameButton.textContent = "STARTING...";
+
+    const { data, error } = await supabaseClient
+        .rpc("start_game", {
+            _room_id: player.roomId
+        });
+
+    if (error) {
+
+        console.log("Start Game Failed:", error.message);
+
+        startGameButton.disabled = false;
+        startGameButton.textContent = "START GAME";
+
+        return;
+    }
+
+    gameId = data;
+
+    console.log("Game Started Successfully");
+    console.log("Game ID:", gameId);
+
+    startGameButton.style.display = "none";
+
+    waitingMessage.textContent = "Game started!";
+}
+
+
+/* =================================
+   REALTIME
+================================= */
+
+function subscribeToRoom() {
+    if (roomChannel) {
+        supabaseClient.removeChannel(roomChannel);
+        roomChannel = null;
+    }
+
+    onlinePlayerIds.clear();
+
+    roomChannel = supabaseClient
+        .channel("room-" + player.roomId, {
+            config: {
+                broadcast: {
+                    self: false
+                },
+                presence: {
+                    key: player.id
+                }
+            }
+        })
+
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "room_players",
+                filter: "room_id=eq." + player.roomId
+            },
+            () => {
+                loadPlayers();
+            }
+        )
+
+        .on(
+            "presence",
+            {
+                event: "sync"
+            },
+            () => {
+                const presence =
+                    roomChannel.presenceState();
+
+                onlinePlayerIds =
+                    new Set(Object.keys(presence));
+
+                loadPlayers();
+            }
+        )
+
+        .on(
+            "broadcast",
+            {
+                event: "player-emoji"
+            },
+            ({ payload }) => {
+                showPlayerEmoji(
+                    payload.playerId,
+                    payload.emoji
+                );
+            }
+        )
+
+        .subscribe(async (status) => {
+            console.log("Realtime Status:", status);
+
+            if (status === "SUBSCRIBED") {
+                await roomChannel.track({
+                    playerId: player.id
+                });
+            }
+        });
+}
