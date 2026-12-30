@@ -162,3 +162,142 @@ function createCatAvatar(color) {
 
     return avatar;
 }
+
+/* =================================
+   AVATAR COLOR
+================================= */
+
+function updateAvatarPreview() {
+
+    avatarPreview.innerHTML = "";
+
+    avatarPreview.appendChild(
+        createCatAvatar(player.color)
+    );
+}
+
+function selectColor(color) {
+
+    if (!allowedColors.includes(color)) {
+        return;
+    }
+
+    player.color = color;
+
+    colorOptions.forEach((button) => {
+
+        button.classList.toggle(
+            "selected",
+            button.dataset.color === color
+        );
+
+    });
+
+    updateAvatarPreview();
+}
+
+colorOptions.forEach((button) => {
+
+    button.addEventListener("click", () => {
+        selectColor(button.dataset.color);
+    });
+
+});
+
+selectColor("#4779ED");
+
+
+/* =================================
+   GUEST AUTHENTICATION
+================================= */
+
+async function createGuest() {
+
+    const {
+        data: { session }
+    } = await supabaseClient.auth.getSession();
+
+    if (session) {
+
+        return {
+            id: session.user.id,
+            error: null
+        };
+    }
+
+    const { data, error } =
+        await supabaseClient.auth.signInAnonymously();
+
+    if (error) {
+
+        return {
+            id: null,
+            error: error.message
+        };
+    }
+
+    return {
+        id: data.user.id,
+        error: null
+    };
+}
+
+
+/* =================================
+   CHECK HOME INPUT
+================================= */
+
+function validateHomeInput() {
+
+    const playerName = nameBox.value.trim();
+
+    if (playerName === "") {
+
+        homeMessage.textContent = "กรุณากรอกชื่อก่อน";
+        nameBox.focus();
+
+        return null;
+    }
+
+    return playerName;
+}
+
+
+/* =================================
+   SAVE PROFILE
+================================= */
+
+async function savePlayerProfile(playerName) {
+
+    const { error: nameError } = await supabaseClient
+        .rpc("set_player_name", {
+            _room_id: player.roomId,
+            _player_name: playerName
+        });
+
+    if (nameError) {
+
+        console.log("Set Player Name Failed:", nameError.message);
+
+        return false;
+    }
+
+    const { error: avatarError } = await supabaseClient
+        .rpc("set_player_avatar", {
+            _room_id: player.roomId,
+            _avatar_type: "cat",
+            _player_color: player.color
+        });
+
+    if (avatarError) {
+
+        console.log("Set Player Avatar Failed:", avatarError.message);
+
+        return false;
+    }
+
+    player.name = playerName;
+    player.avatarType = "cat";
+
+    return true;
+}
