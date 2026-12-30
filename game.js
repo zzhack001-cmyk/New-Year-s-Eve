@@ -678,3 +678,65 @@ async function loadPlayers() {
     
     await updateStartGameButton();
 }
+
+/* =================================
+   HOST CHECK
+================================= */
+
+async function updateStartGameButton() {
+    startGameButton.disabled = true;
+
+    if (!player.roomId || !player.id) {
+        return;
+    }
+
+    const { data: room, error } = await supabaseClient
+        .from("rooms")
+        .select("host_id, status")
+        .eq("id", player.roomId)
+        .single();
+
+    if (error) {
+        console.log("Check Host Failed:", error.message);
+        return;
+    }
+
+    if (room.status !== "waiting") {
+        startGameButton.style.display = "none";
+        readyButton.style.display = "none";
+        return;
+    }
+
+    startGameButton.style.display = "block";
+    readyButton.style.display = "block";
+
+    const { data: members, error: membersError } =
+        await supabaseClient
+            .from("room_players")
+            .select("is_ready")
+            .eq("room_id", player.roomId);
+
+    if (membersError) {
+        console.log(membersError.message);
+        return;
+    }
+
+    const isHost = room.host_id === player.id;
+
+    const allReady =
+        members.length >= 2 &&
+        members.every(member => member.is_ready === true);
+
+    startGameButton.disabled = !isHost || !allReady;
+
+    if (!isHost) {
+        waitingMessage.textContent =
+            "Waiting for host to start...";
+    } else if (!allReady) {
+        waitingMessage.textContent =
+            "Waiting for everyone to be ready...";
+    } else {
+        waitingMessage.textContent =
+            "Everyone is ready!";
+    }
+}
