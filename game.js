@@ -561,3 +561,120 @@ async function restoreRoom() {
         player.roomCode = null;
     }
 }
+
+/* =================================
+   LOAD PLAYERS
+================================= */
+
+async function loadPlayers() {
+    const { data, error } = await supabaseClient
+        .from("room_players")
+        .select(`
+            player_id,
+            player_name,
+            status,
+            player_color,
+            is_ready,
+            joined_at
+        `)
+        .eq("room_id", player.roomId)
+        .order("joined_at", { ascending: true });
+    
+    if (error) {
+        console.log("Load Players Failed:", error.message);
+        return;
+    }
+    
+    playerList.innerHTML = "";
+    
+    data.forEach((member) => {
+        const playerCard = document.createElement("div");
+        playerCard.classList.add("player-card");
+        
+        playerCard.dataset.playerId = member.player_id;
+        
+        // Emoji
+        const emojiDisplay = document.createElement("div");
+        emojiDisplay.classList.add("player-emoji");
+        
+        // Avatar ตัวอักษรแรก
+        const avatar = document.createElement("div");
+        avatar.classList.add("player-avatar");
+        
+        const name = member.player_name || "?";
+        avatar.textContent = name.trim().charAt(0).toUpperCase();
+        
+        avatar.style.backgroundColor =
+            member.player_color || "#4779ED";
+        
+        // จุด Online
+        const onlineDot = document.createElement("div");
+        onlineDot.classList.add("player-online-dot");
+        
+        if (!onlinePlayerIds.has(member.player_id)) {
+            onlineDot.classList.add("offline");
+        }
+        
+        avatar.appendChild(onlineDot);
+        
+        // ชื่อผู้เล่น
+        const playerName = document.createElement("div");
+        playerName.classList.add("player-name");
+        playerName.textContent =
+            member.player_name || "Waiting...";
+        
+        // Ready Status
+        const readyStatus = document.createElement("div");
+        readyStatus.classList.add("player-ready-status");
+        
+        if (member.is_ready) {
+            readyStatus.textContent = "READY";
+            readyStatus.classList.add("ready");
+        } else {
+            readyStatus.textContent = "NOT READY";
+        }
+        
+        playerCard.appendChild(emojiDisplay);
+        playerCard.appendChild(avatar);
+        playerCard.appendChild(playerName);
+        playerCard.appendChild(readyStatus);
+        
+        playerList.appendChild(playerCard);
+    });
+    
+    // เพิ่มช่อง Waiting ให้ครบ 10 คน
+    const emptySlots = 10 - data.length;
+    
+    for (let i = 0; i < emptySlots; i++) {
+        const waitingCard = document.createElement("div");
+        
+        waitingCard.classList.add(
+            "player-card",
+            "waiting-slot"
+        );
+        
+        waitingCard.innerHTML = `
+            <div class="player-name">Waiting...</div>
+        `;
+        
+        playerList.appendChild(waitingCard);
+    }
+    
+    const currentPlayer = data.find(
+        member => member.player_id === player.id
+    );
+    
+    if (currentPlayer) {
+        player.isReady = currentPlayer.is_ready;
+        
+        readyButton.textContent =
+            player.isReady ? "NOT READY" : "READY";
+        
+        readyButton.classList.toggle(
+            "is-ready",
+            player.isReady
+        );
+    }
+    
+    await updateStartGameButton();
+}
