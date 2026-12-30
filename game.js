@@ -301,3 +301,93 @@ async function savePlayerProfile(playerName) {
 
     return true;
 }
+
+/* =================================
+   ENTER LOBBY
+================================= */
+
+async function enterLobby() {
+
+    homeContainer.style.display = "none";
+    roomLobby.style.display = "flex";
+
+    document.getElementById("display-room-code").textContent =
+        player.roomCode;
+
+    await loadPlayers();
+
+    subscribeToRoom();
+}
+
+
+/* =================================
+   CREATE ROOM
+================================= */
+
+async function createRoom() {
+
+    if (isBusy) return;
+
+    const playerName = validateHomeInput();
+
+    if (!playerName) return;
+
+    isBusy = true;
+
+    createRoomButton.disabled = true;
+    createRoomButton.textContent = "กำลังสร้างห้อง...";
+
+    try {
+
+        const result = await createGuest();
+
+        if (result.error) {
+            throw new Error(result.error);
+        }
+
+        player.id = result.id;
+
+        const { data, error } = await supabaseClient
+            .rpc("create_room");
+
+        if (error) {
+            throw error;
+        }
+
+        const room = Array.isArray(data) ? data[0] : data;
+
+        player.roomId = room.room_id;
+        player.roomCode = room.room_code;
+
+        const saved = await savePlayerProfile(playerName);
+
+        if (!saved) {
+            throw new Error("บันทึกข้อมูลผู้เล่นไม่สำเร็จ");
+        }
+
+        localStorage.setItem(
+            savedRoomKey,
+            JSON.stringify({
+                roomId: player.roomId,
+                roomCode: player.roomCode
+            })
+        );
+
+        await enterLobby();
+
+    } catch (error) {
+
+        console.log("Create Room Failed:", error.message);
+
+        homeMessage.textContent =
+            "สร้างห้องไม่สำเร็จ: " + error.message;
+
+    } finally {
+
+        isBusy = false;
+
+        createRoomButton.disabled = false;
+        createRoomButton.innerHTML = "<span>＋</span> สร้างห้อง";
+
+    }
+}
