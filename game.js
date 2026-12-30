@@ -391,3 +391,89 @@ async function createRoom() {
 
     }
 }
+
+/* =================================
+   JOIN ROOM
+================================= */
+
+async function joinRoom() {
+
+    if (isBusy) return;
+
+    const playerName = validateHomeInput();
+
+    if (!playerName) return;
+
+    const roomCode = roomCodeBox.value.trim().toUpperCase();
+
+    if (roomCode === "") {
+
+        homeMessage.textContent = "กรุณากรอกรหัสห้อง";
+
+        roomCodeBox.focus();
+
+        return;
+    }
+
+    isBusy = true;
+
+    enterRoomButton.disabled = true;
+    enterRoomButton.textContent = "กำลังเข้าร่วม...";
+
+    try {
+
+        const result = await createGuest();
+
+        if (result.error) {
+            throw new Error(result.error);
+        }
+
+        player.id = result.id;
+
+        const { data, error } = await supabaseClient
+            .rpc("join_room", {
+                _room_code: roomCode
+            });
+
+        if (error) {
+            throw error;
+        }
+
+        const room = Array.isArray(data) ? data[0] : data;
+
+        player.roomId = room.room_id;
+        player.roomCode = room.room_code;
+        player.status = room.player_status;
+
+        const saved = await savePlayerProfile(playerName);
+
+        if (!saved) {
+            throw new Error("บันทึกข้อมูลผู้เล่นไม่สำเร็จ");
+        }
+
+        localStorage.setItem(
+            savedRoomKey,
+            JSON.stringify({
+                roomId: player.roomId,
+                roomCode: player.roomCode
+            })
+        );
+
+        await enterLobby();
+
+    } catch (error) {
+
+        console.log("Join Room Failed:", error.message);
+
+        homeMessage.textContent =
+            "เข้าห้องไม่สำเร็จ: " + error.message;
+
+    } finally {
+
+        isBusy = false;
+
+        enterRoomButton.disabled = false;
+        enterRoomButton.textContent = "เข้าร่วม →";
+
+    }
+}
