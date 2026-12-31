@@ -15,6 +15,8 @@ const supabaseClient = window.supabase.createClient(
    ELEMENTS
 ================================= */
 
+const DEV_SOLO_MODE = true;
+
 const homeContainer =
     document.getElementById("home-container");
 
@@ -102,6 +104,13 @@ let isPreparingGame = false;
 let loadingAttempts = 0;
 
 let presenceSynced = false;
+
+let gameStartShown = false;
+
+let currentGameTheme = null;
+let displayedThemeId = null;
+
+let selectedThemeOption = null;
 
 
 /* =================================
@@ -937,47 +946,111 @@ function subscribeToRoom() {
 
 async function leaveRoom() {
 
-    const { error } = await supabaseClient
-        .rpc("leave_room", {
-            _room_id: player.roomId
-        });
-
-    if (error) {
-
-        console.log("Leave Room Failed:", error.message);
-
+    if (!player.roomId) {
+        console.error("Room ID not found");
         return;
     }
 
-    if (roomChannel) {
+    try {
 
-        await supabaseClient.removeChannel(roomChannel);
+        // ออกจากห้องใน Supabase
+        const { error } = await supabaseClient
+            .rpc("leave_room", {
+                _room_id: player.roomId
+            });
 
-        roomChannel = null;
+        if (error) throw error;
+
+        // ปิด Realtime ของเกม
+        if (gameChannel) {
+            await supabaseClient.removeChannel(gameChannel);
+            gameChannel = null;
+        }
+
+        // ปิด Realtime ของห้อง
+        if (roomChannel) {
+            await supabaseClient.removeChannel(roomChannel);
+            roomChannel = null;
+        }
+
+        // ล้างข้อมูลเกม
+        localStorage.removeItem(savedRoomKey);
+
+        gameId = null;
+        currentGameData = null;
+        currentGameTheme = null;
+        displayedThemeId = null;
+        selectedThemeOption = null;
+
+        isPreparingGame = false;
+        gameStartShown = false;
+
+        // รีเซ็ตข้อมูลผู้เล่น
+        player.id = null;
+        player.name = null;
+        player.status = "waiting";
+        player.roomId = null;
+        player.roomCode = null;
+        player.avatarType = "cat";
+        player.color = "#4779ED";
+        player.isReady = false;
+
+        // ซ่อนหน้าต่างทั้งหมด
+        const gameContainer =
+            document.getElementById("game-container");
+
+        const loadingContainer =
+            document.getElementById("loading-container");
+
+        const themeOverlay =
+            document.getElementById("theme-reveal-overlay");
+
+        const roomLobby =
+            document.getElementById("room-lobby");
+
+        const home =
+            document.getElementById("home-container");
+
+        if (gameContainer) {
+            gameContainer.style.display = "none";
+        }
+
+        if (loadingContainer) {
+            loadingContainer.style.display = "none";
+        }
+
+        if (themeOverlay) {
+            themeOverlay.style.display = "none";
+        }
+
+        if (roomLobby) {
+            roomLobby.style.display = "none";
+        }
+
+        if (home) {
+            home.style.display = "flex";
+        }
+
+        // ล้างข้อมูลหน้าเข้าเกม
+        if (playerList) playerList.innerHTML = "";
+
+        nameBox.value = "";
+        roomCodeBox.value = "";
+
+        selectColor("#4779ED");
+
+        homeMessage.textContent =
+            "ใส่ชื่อ เลือกสี แล้วเริ่มเล่นกับเพื่อนกันเลย";
+
+        console.log("LEFT GAME AND ROOM SUCCESSFULLY");
+
+    } catch (error) {
+
+        console.error("Leave Room Failed:", error);
+
+        alert("ออกจากเกมไม่สำเร็จ: " + error.message);
+
     }
-
-    localStorage.removeItem(savedRoomKey);
-
-    player.id = null;
-    player.name = null;
-    player.status = "waiting";
-    player.roomId = null;
-    player.roomCode = null;
-    player.avatarType = "cat";
-    player.color = "#4779ED";
-
-    playerList.innerHTML = "";
-
-    roomLobby.style.display = "none";
-    homeContainer.style.display = "flex";
-
-    nameBox.value = "";
-    roomCodeBox.value = "";
-
-    selectColor("#4779ED");
-
-    homeMessage.textContent =
-        "ใส่ชื่อ เลือกสี แล้วเริ่มเล่นกับเพื่อนกันเลย";
 }
 
 
@@ -1206,12 +1279,11 @@ async function updateGameLoadingStatus(status) {
     return data;
 }
 
+
 function renderGamePlayers() {
+
     console.log("RENDER GAME PLAYERS RUNNING");
-
     console.log("PLAYERS DATA:", currentGameData?.players);
-
-
 
     const leftContainer =
         document.getElementById("game-player-left");
@@ -1242,18 +1314,26 @@ function renderGamePlayers() {
             "#4779ED";
 
         const profile = document.createElement("div");
+
         profile.className = "game-player-profile";
+
+        // ใช้ระบุตำแหน่งผู้เล่นตอนแจกการ์ด
+        profile.dataset.playerId = member.player_id;
 
         if (member.player_id === player.id) {
             profile.classList.add("current-player");
         }
 
         const avatar = document.createElement("div");
+
         avatar.className = "game-player-avatar";
-        avatar.textContent = name.trim().charAt(0).toUpperCase();
+        avatar.textContent =
+            name.trim().charAt(0).toUpperCase();
+
         avatar.style.backgroundColor = color;
 
         const playerName = document.createElement("div");
+
         playerName.className = "game-player-name";
         playerName.textContent = name;
 
@@ -1268,6 +1348,7 @@ function renderGamePlayers() {
 
     });
 }
+
 
 
 async function waitForAllPlayersReady() {
@@ -1321,6 +1402,540 @@ async function waitForAllPlayersReady() {
 
 
 
+
+let selectedPlayerCardId = null;
+
+function renderPlayerHand() {
+
+    const handContainer =
+        document.getElementById("player-hand");
+
+    const playCardButton =
+        document.getElementById("play-card-btn");
+
+    if (!handContainer || !playCardButton) {
+        console.error("Player hand or play button not found");
+        return;
+    }
+
+    handContainer.innerHTML = "";
+
+    if (
+        !currentGameData ||
+        !Array.isArray(currentGameData.myCards)
+    ) {
+        selectedPlayerCardId = null;
+        playCardButton.disabled = true;
+        console.error("Player cards unavailable");
+        return;
+    }
+
+    const cards = currentGameData.myCards;
+
+    if (cards.length === 0) {
+
+        selectedPlayerCardId = null;
+        playCardButton.disabled = true;
+
+        handContainer.innerHTML = `
+            <div class="hand-empty">
+                NO CARDS
+            </div>
+        `;
+
+        return;
+    }
+
+    if (
+        selectedPlayerCardId &&
+        !cards.some(
+            card => card.id === selectedPlayerCardId
+        )
+    ) {
+        selectedPlayerCardId = null;
+    }
+
+    cards.forEach((card, index) => {
+
+        const cardElement =
+            document.createElement("div");
+
+        cardElement.classList.add(
+            "player-number-card"
+        );
+
+        cardElement.dataset.cardIndex = index;
+        cardElement.dataset.cardId = card.id;
+
+        if (card.card_type === "special") {
+
+            cardElement.classList.add(
+                "player-special-card"
+            );
+
+            cardElement.textContent = "★";
+
+            cardElement.setAttribute(
+                "aria-label",
+                "Special card"
+            );
+
+        } else {
+
+            cardElement.textContent =
+                card.number_value ?? "?";
+
+            cardElement.setAttribute(
+                "aria-label",
+                "Number card " + card.number_value
+            );
+        }
+
+        if (card.id === selectedPlayerCardId) {
+            cardElement.classList.add("selected");
+        }
+
+        cardElement.addEventListener("click", () => {
+
+            if (selectedPlayerCardId === card.id) {
+                selectedPlayerCardId = null;
+            } else {
+                selectedPlayerCardId = card.id;
+            }
+
+            renderPlayerHand();
+        });
+
+        handContainer.appendChild(cardElement);
+
+    });
+
+    playCardButton.disabled =
+        selectedPlayerCardId === null;
+
+    console.log(
+        "Player Hand Rendered:",
+        cards.length,
+        "Selected:",
+        selectedPlayerCardId
+    );
+}
+
+
+
+
+async function showGameStart() {
+
+    const overlay =
+        document.getElementById("game-start-overlay");
+
+    if (!overlay) {
+        console.error("Game start overlay not found");
+        return;
+    }
+
+    overlay.classList.add("show");
+
+    await new Promise(resolve =>
+        setTimeout(resolve, 1500)
+    );
+
+    overlay.classList.remove("show");
+
+    await new Promise(resolve =>
+        setTimeout(resolve, 400)
+    );
+}
+
+
+async function showThemeCard(theme) {
+
+    if (!theme || !theme.id) {
+        console.error("Invalid theme data");
+        return;
+    }
+
+    if (displayedThemeId === theme.id) return;
+
+    const overlay =
+        document.getElementById("theme-reveal-overlay");
+
+    const revealCard =
+        document.getElementById("theme-reveal-card");
+
+    const deck =
+        document.getElementById("game-deck");
+
+    const optionA =
+        document.getElementById("theme-option-a");
+
+    const optionB =
+        document.getElementById("theme-option-b");
+
+    if (!overlay || !revealCard || !deck || !optionA || !optionB) {
+        console.error("Theme animation elements missing");
+        return;
+    }
+
+    displayedThemeId = theme.id;
+    currentGameTheme = theme;
+
+    optionA.querySelector(".theme-option-text").textContent =
+    theme.option_a;
+
+    optionB.querySelector(".theme-option-text").textContent =
+        theme.option_b;
+
+    updateThemeVoteCounts(theme);
+    
+    selectedThemeOption = null;
+
+    optionA.onclick = () => submitThemeVote(1);
+    optionB.onclick = () => submitThemeVote(2);
+    
+    optionA.classList.remove("theme-option-selected");
+    optionB.classList.remove("theme-option-selected");
+
+    revealCard.getAnimations().forEach(animation => {
+        animation.cancel();
+    });
+
+    revealCard.style.opacity = "0";
+    revealCard.style.transform = "none";
+
+    overlay.style.display = "flex";
+
+    await new Promise(resolve =>
+        requestAnimationFrame(resolve)
+    );
+
+    const deckRect = deck.getBoundingClientRect();
+    const cardRect = revealCard.getBoundingClientRect();
+
+    const startX =
+        deckRect.left + deckRect.width / 2 -
+        (cardRect.left + cardRect.width / 2);
+
+    const startY =
+        deckRect.top + deckRect.height / 2 -
+        (cardRect.top + cardRect.height / 2);
+
+    revealCard.style.opacity = "1";
+
+    // บินจากกองไพ่
+    const flyAnimation = revealCard.animate(
+        [
+            {
+                transform:
+                    `translate(${startX}px, ${startY}px) scale(0.25)`,
+                opacity: 0.5
+            },
+            {
+                transform: "translate(0,0) scale(1)",
+                opacity: 1
+            }
+        ],
+        {
+            duration: 750,
+            easing: "cubic-bezier(0.2,0.7,0.3,1)",
+            fill: "forwards"
+        }
+    );
+
+    await flyAnimation.finished.catch(() => {});
+
+    // ยกเลิกแอนิเมชันบินก่อนเริ่มพลิก
+    flyAnimation.cancel();
+
+    revealCard.style.transform = "none";
+
+    // พลิกการ์ด
+    const flipAnimation = revealCard.animate(
+        [
+            { transform: "rotateY(0deg)" },
+            { transform: "rotateY(180deg)" }
+        ],
+        {
+            duration: 850,
+            easing: "ease-in-out",
+            fill: "forwards"
+        }
+    );
+
+    await flipAnimation.finished.catch(() => {});
+
+    // บันทึกตำแหน่งสุดท้ายและยกเลิก Animation
+    flipAnimation.cancel();
+
+    revealCard.style.transform = "rotateY(180deg)";
+
+    console.log("THEME CARD REVEALED:", theme);
+}
+
+function updateThemeVoteCounts(theme) {
+
+    if (!theme) return;
+
+    const optionA =
+        document.getElementById("theme-option-a");
+
+    const optionB =
+        document.getElementById("theme-option-b");
+
+    if (!optionA || !optionB) return;
+
+    optionA.querySelector(".theme-vote-count").textContent =
+        `${theme.vote_count_a || 0} คน`;
+
+    optionB.querySelector(".theme-vote-count").textContent =
+        `${theme.vote_count_b || 0} คน`;
+}
+
+async function submitThemeVote(selectedOption) {
+
+    if (!currentGameTheme) {
+        console.error("Theme not available");
+        return;
+    }
+
+    const optionA =
+        document.getElementById("theme-option-a");
+
+    const optionB =
+        document.getElementById("theme-option-b");
+
+    if (!optionA || !optionB) return;
+
+    optionA.style.pointerEvents = "none";
+    optionB.style.pointerEvents = "none";
+
+    try {
+
+        // บันทึกโหวต
+        const { error } = await supabaseClient
+            .rpc("submit_theme_vote", {
+                _theme_id: currentGameTheme.id,
+                _selected_option: selectedOption
+            });
+
+        if (error) throw error;
+
+        selectedThemeOption = selectedOption;
+
+        optionA.classList.toggle(
+            "theme-option-selected",
+            selectedOption === 1
+        );
+
+        optionB.classList.toggle(
+            "theme-option-selected",
+            selectedOption === 2
+        );
+
+        // อ่านจำนวนโหวตผ่าน RPC
+        const { data, error: countError } =
+            await supabaseClient
+                .rpc("get_theme_vote_counts", {
+                    _theme_id: currentGameTheme.id
+                });
+
+        if (countError) throw countError;
+
+        if (!data || !data.length) {
+            throw new Error("Vote counts not returned");
+        }
+
+        currentGameTheme.vote_count_a =
+            data[0].vote_count_a;
+
+        currentGameTheme.vote_count_b =
+            data[0].vote_count_b;
+
+        updateThemeVoteCounts(data[0]);
+
+        console.log("VOTE COUNTS:", data[0]);
+
+    } catch (error) {
+
+        console.error("THEME VOTE ERROR:", error);
+
+        alert("โหวตไม่สำเร็จ: " + error.message);
+
+    } finally {
+
+        optionA.style.pointerEvents = "auto";
+        optionB.style.pointerEvents = "auto";
+
+    }
+}
+
+async function playDealAnimation(stageNumber) {
+
+    const deck = document.getElementById("game-deck");
+    const handContainer = document.getElementById("player-hand");
+
+    if (!deck || !currentGameData?.players) {
+        console.error("Deal animation elements not found");
+        return;
+    }
+
+    const deckRect = deck.getBoundingClientRect();
+
+    const startX =
+        deckRect.left + deckRect.width / 2 - 22;
+
+    const startY =
+        deckRect.top + deckRect.height / 2 - 31;
+
+    const totalCards = Math.min(stageNumber, 3);
+
+    for (let cardIndex = 0; cardIndex < totalCards; cardIndex++) {
+
+        const animations = [];
+
+        for (const member of currentGameData.players) {
+
+            const profile = document.querySelector(
+                `.game-player-profile[data-player-id="${member.player_id}"]`
+            );
+
+            if (!profile) continue;
+
+            const avatar =
+                profile.querySelector(".game-player-avatar");
+
+            if (!avatar) continue;
+
+            const targetRect = avatar.getBoundingClientRect();
+
+            const targetX =
+                targetRect.left + targetRect.width / 2 - 22;
+
+            const targetY =
+                targetRect.top + targetRect.height / 2 - 31;
+
+            const card = document.createElement("div");
+
+            card.className = "deal-flying-card";
+
+            card.style.cssText = `
+                position: fixed;
+                left: ${startX}px;
+                top: ${startY}px;
+                width: 44px;
+                height: 62px;
+                background: #66518C;
+                border: 2px solid #D8B66F;
+                border-radius: 6px;
+                box-sizing: border-box;
+                z-index: 9999;
+                pointer-events: none;
+            `;
+
+            document.body.appendChild(card);
+
+            const moveX = targetX - startX;
+            const moveY = targetY - startY;
+
+            const animation = card.animate(
+                [
+                    {
+                        transform: "translate(0,0) scale(1)",
+                        opacity: 1
+                    },
+                    {
+                        transform: `translate(${moveX}px, ${moveY}px) scale(0.65) rotate(180deg)`,
+                        opacity: 0.9
+                    }
+                ],
+                {
+                    duration: 450,
+                    easing: "cubic-bezier(0.2,0.7,0.3,1)",
+                    fill: "forwards"
+                }
+            );
+
+            animations.push(
+                animation.finished
+                    .catch(() => {})
+                    .then(() => card.remove())
+            );
+        }
+
+        await Promise.all(animations);
+
+        await new Promise(resolve =>
+            setTimeout(resolve, 180)
+        );
+    }
+
+    if (handContainer) {
+        handContainer.style.visibility = "visible";
+        handContainer.style.display = "block";
+    
+        console.log(
+            "HAND AFTER DEAL:",
+            handContainer.innerHTML,
+            handContainer.getBoundingClientRect()
+        );
+    }
+
+    console.log("DEAL ANIMATION COMPLETE");
+}
+
+async function createThemeAfterDeal(currentStage) {
+
+    if (!currentGameData) {
+        console.error("Game data unavailable");
+        return;
+    }
+
+    // ให้เฉพาะ Host สร้างธีม
+    if (
+        player.id !== currentGameData.game.host_id
+    ) {
+        return;
+    }
+
+    const gameContainer =
+        document.getElementById("game-container");
+
+    if (!gameContainer) {
+        console.error("Game container not found");
+        return;
+    }
+
+    const gameStageKey =
+        gameId + "-" + currentStage;
+
+    if (
+        gameContainer.dataset.themeCreated === gameStageKey
+    ) {
+        return;
+    }
+
+    const { data, error } = await supabaseClient
+        .rpc("create_game_theme", {
+            _game_id: gameId
+        });
+
+    if (error) {
+        console.error("Create Theme Failed:", error);
+        return;
+    }
+
+    if (data) {
+
+        currentGameTheme = data;
+    
+        gameContainer.dataset.themeCreated =
+            gameStageKey;
+    
+        console.log("GAME THEME CREATED:", data);
+    
+        await showThemeCard(data);
+    }
+}
 
 async function showLoadingScreen() {
 
@@ -1381,7 +1996,7 @@ async function showLoadingScreen() {
                     supabaseClient
                         .from("games")
                         .select(
-                            "id, room_id, status, current_stage, hearts"
+                            "id, room_id, host_id, status, current_stage, hearts"
                         )
                         .eq("id", gameId)
                         .single(),
@@ -1443,12 +2058,18 @@ async function showLoadingScreen() {
                 // 5. โหลดการ์ดของผู้เล่น
                 const cardsResult = await supabaseClient
                     .from("player_cards")
-                    .select(
-                        "stage_number, card_type, number_value"
-                    )
+                    .select(`
+                        id,
+                        stage_number,
+                        card_type,
+                        number_value,
+                        special_key,
+                        clue
+                    `)
                     .eq("game_id", gameId)
                     .eq("player_id", player.id)
-                    .eq("stage_number", currentStage);
+                    .eq("stage_number", currentStage)
+                    .eq("status", "hand");
 
                 if (cardsResult.error) {
                     throw cardsResult.error;
@@ -1462,9 +2083,18 @@ async function showLoadingScreen() {
                     players: playersResult.data,
                     myCards: cardsResult.data || []
                 };
-
+                
                 renderGamePlayers();
 
+                const handContainer =
+                    document.getElementById("player-hand");
+                
+                renderPlayerHand();
+                
+                if (handContainer) {
+                    handContainer.style.visibility = "hidden";
+                }
+                
                 // 7. แจ้งว่าตัวเองโหลดเสร็จแล้ว
                 loadingText.textContent =
                     "SYNCHRONIZING GAME";
@@ -1474,7 +2104,16 @@ async function showLoadingScreen() {
                 setLoadingProgress(90);
 
                 // 8. รอผู้เล่นทุกคนพร้อม
-                await waitForAllPlayersReady();
+                if (DEV_SOLO_MODE) {
+                
+                    console.log("SOLO DEVELOPMENT MODE");
+                    loadingText.textContent = "SOLO TEST MODE";
+                
+                } else {
+                
+                    await waitForAllPlayersReady();
+                
+                }
 
                 // 9. เปิดเกมเมื่อทุกคนพร้อมแล้ว
                 loadingText.textContent =
@@ -1488,6 +2127,22 @@ async function showLoadingScreen() {
 
                 loadingContainer.style.display = "none";
                 gameContainer.style.display = "flex";
+                
+                if (!gameStartShown) {
+                    gameStartShown = true;
+                    await showGameStart();
+                }
+                
+                if (
+                    gameContainer.dataset.dealAnimationGameId !== gameId
+                ) {
+                    await playDealAnimation(currentStage);
+                    
+                    gameContainer.dataset.dealAnimationGameId = gameId;
+                }
+                
+                // สร้างธีมหลังแจกการ์ดเสร็จ
+                await createThemeAfterDeal(currentStage);
 
                 console.log("Entered Game Successfully");
                 console.log(
@@ -1550,27 +2205,40 @@ function renderLoadingPlayers(players) {
 
 
 
+
+
+
 function subscribeToGameLoading() {
 
     if (!gameId) return;
 
-    // ถ้าสมัคร Channel ของเกมนี้แล้ว ไม่ต้องสร้างใหม่
+    const channelTopic =
+        "realtime:game-loading-" + gameId;
+
+    // ตรวจสอบ Channel เดิมและสถานะการเชื่อมต่อ
     if (
         gameChannel &&
-        gameChannel.topic === "realtime:game-loading-" + gameId
+        gameChannel.topic === channelTopic &&
+        (
+            gameChannel.state === "joined" ||
+            gameChannel.state === "joining"
+        )
     ) {
         return;
     }
 
-    // ลบ Channel เก่าหากเป็นคนละเกม
+    // ลบ Channel เดิมที่ไม่ได้เชื่อมต่อหรือเป็นคนละเกม
     if (gameChannel) {
         supabaseClient.removeChannel(gameChannel);
         gameChannel = null;
     }
 
+    currentGameTheme = null;
+
     gameChannel = supabaseClient
         .channel("game-loading-" + gameId)
 
+        // GAME PLAYERS REALTIME
         .on(
             "postgres_changes",
             {
@@ -1589,15 +2257,94 @@ function subscribeToGameLoading() {
             }
         )
 
-        .subscribe(status => {
+        // GAME THEMES REALTIME
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "game_themes",
+                filter: "game_id=eq." + gameId
+            },
+            payload => {
+
+                console.log(
+                    "Game Theme Updated:",
+                    payload
+                );
+
+                if (
+                    payload.eventType === "INSERT" ||
+                    payload.eventType === "UPDATE"
+                ) {
+
+                    currentGameTheme = payload.new;
+
+                    showThemeCard(payload.new);
+
+                }
+
+            }
+        )
+
+        .subscribe(async status => {
 
             console.log(
                 "Game Loading Realtime:",
                 status
             );
 
+            if (status !== "SUBSCRIBED") {
+                return;
+            }
+
+            console.log(
+                "Checking Existing Game Theme..."
+            );
+
+            const { data, error } =
+                await supabaseClient
+                    .from("game_themes")
+                    .select("*")
+                    .eq("game_id", gameId)
+                    .order("stage_number", {
+                        ascending: false
+                    })
+                    .limit(1)
+                    .maybeSingle();
+
+            if (error) {
+
+                console.error(
+                    "Load Existing Theme Failed:",
+                    error
+                );
+
+                return;
+            }
+
+            if (data) {
+
+                currentGameTheme = data;
+
+                console.log(
+                    "EXISTING THEME FOUND:",
+                    data
+                );
+
+                showThemeCard(data);
+
+            } else {
+
+                console.log(
+                    "No Theme Created Yet"
+                );
+
+            }
+
         });
 }
+
 
 
 
@@ -1724,6 +2471,25 @@ document.addEventListener("keydown", (event) => {
     }
 
 });
+
+const gameExitButton =
+    document.getElementById("game-exit-btn");
+
+if (gameExitButton) {
+
+    gameExitButton.addEventListener("click", async () => {
+
+        const confirmed = confirm(
+            "ต้องการออกจากเกมและห้องนี้ใช่ไหม?"
+        );
+
+        if (!confirmed) return;
+
+        await leaveRoom();
+
+    });
+
+}
 
 
 /* =================================

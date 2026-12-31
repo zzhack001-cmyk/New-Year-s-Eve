@@ -160,15 +160,20 @@
     <!-- GAME -->
     
     
+    
     <div id="game-container">
     
         <div id="game-world">
     
             <!-- GAME HEADER -->
             <div id="game-header">
+                
+                <button id="game-exit-btn" type="button">
+                        ✕
+                </button>
     
                 <div id="round-display">
-                    STAGE 1 / 3
+                    STAGE 1
                 </div>
     
                 <div id="heart-display">
@@ -189,60 +194,85 @@
                 <!-- CENTER GAME AREA -->
                 <main id="game-center">
     
-                    <!-- THEME CARD AND DECK -->
+                    <!-- TOP AREA -->
+                    
                     <div id="game-top-area">
-    
+                    
+                        <!-- THEME CARD -->
                         <div id="game-prompt">
-    
+                    
                             <div class="theme-card">
-    
-                                <span id="prompt-text"></span>
-    
+                    
+                                <span id="prompt-text">
+                                    Waiting for theme...
+                                </span>
+                    
                             </div>
-    
+                    
                         </div>
-    
+                    
+                        <!-- EVENT DECK -->
                         <div id="game-deck">
-    
+                    
                             <div class="deck-card"></div>
                             <div class="deck-card"></div>
                             <div class="deck-card"></div>
-    
+                    
                         </div>
-    
-                    </div>
-    
-                    
-                    <!-- HIDDEN LEGACY CLUE ELEMENTS -->
-                    <div id="clue-section" hidden>
-                    
-                        <p id="clue-label">YOUR CLUE</p>
-                    
-                        <input
-                            id="clue-input"
-                            type="text"
-                            maxlength="100"
-                            autocomplete="off">
-                    
-                        <button id="submit-clue-btn" type="button">
-                            SUBMIT CLUE
-                        </button>
                     
                     </div>
+                    
+                    <!-- THEME REVEAL OVERLAY -->
+                    <div id="theme-reveal-overlay">
+                    
+                        <div id="theme-reveal-card">
+                    
+                            <!-- CARD BACK -->
+                            <div class="theme-card-back">
+                                <span>✦</span>
+                            </div>
+                    
+                            <!-- CARD FRONT -->
+                            <div class="theme-card-front">
+                    
+                                <div class="theme-card-title">
+                                    CHOOSE TONIGHT'S THEME
+                                </div>
+                    
+                                <div id="theme-option-a" class="theme-option">
+                                    <span class="theme-option-text"></span>
+                                    <span class="theme-vote-count">0 คน</span>
+                                </div>
+                                
+                                <div id="theme-option-b" class="theme-option">
+                                    <span class="theme-option-text"></span>
+                                    <span class="theme-vote-count">0 คน</span>
+                                </div>
+                    
+                            </div>
+                    
+                        </div>
+                    
+                    </div>
+
     
                     <!-- CARD TABLE -->
                     <div id="team-section">
     
-                        <div id="team-card-list"></div>
+                        <div id="team-card-list">
+    
+                            <!-- Cards played by players -->
+    
+                        </div>
     
                     </div>
     
                     <!-- PLAYER HAND -->
                     <div id="secret-card-section">
     
-                        <div id="secret-card">
+                        <div id="player-hand">
     
-                            <span id="secret-number">?</span>
+                            <!-- Player cards will be rendered here -->
     
                         </div>
     
@@ -263,15 +293,21 @@
     
                 <button
                     id="game-mic-btn"
-                    type="button">
+                    type="button"
+                    aria-label="Microphone">
                     🎙️
                 </button>
     
-                <p id="game-status"></p>
+               
+                <button id="play-card-btn" disabled>
+                    วางการ์ด
+                </button>
+
     
                 <button
                     id="game-emoji-btn"
-                    type="button">
+                    type="button"
+                    aria-label="Emoji">
                     😊
                 </button>
     
@@ -280,6 +316,12 @@
         </div>
     
     </div>
+    
+    
+    <div id="game-start-overlay">
+        <h1>GAME START!</h1>
+    </div>
+
 
 
 
